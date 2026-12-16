@@ -27,7 +27,7 @@ and HF_TOKEN values are ignored by the app.
 
 ## Workflows
 
-- Dashboard shows four labeled course examples and session counts. Repeat
+- Dashboard shows four satellite examples and session counts. Repeat
   scans count as new analyses. Identical cached patches are counted once
   until a different patch is scored.
 - Satellite analyzer tries Grad-CAM at convolution blocks 4, 5 and 3.
@@ -45,7 +45,7 @@ and HF_TOKEN values are ignored by the app.
   agricultural. The first score and class refer to the earlier scene.
 - Comparison uses M2L3 notebook outputs including original ROC figures and
   confusion counts derived from the class reports. The four sample patches
-  are resized crops from the IBM AI Capstone M1L2 figure. No notebooks or
+  are resized crops from the original data-loading figure. No notebooks or
   checkpoint files are bundled. These examples are for demonstration only.
 
 Run python test_app.py from this folder with local weights or configured

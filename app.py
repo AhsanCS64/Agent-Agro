@@ -6,6 +6,7 @@ from PIL import Image, ImageOps
 from analysis_tools import explain, report, scan, summarize
 from model import LABELS, ROOT, LOCAL, load_model
 from hub_source import PUBLIC_REPO
+from design import header, hero, gallery, heading, footer
 
 st.set_page_config(page_title="Agent Agro", page_icon="🌱", layout="wide")
 ASSETS = ROOT / "assets"
@@ -65,34 +66,32 @@ def open_sample(index):
     state.source = SAMPLES[index]
 
 
+def navigate(index):
+    state.page = PAGES[index]
+    if index == 1:
+        state.source = "Upload"
+
+
 def dashboard():
-    st.title("Explore agricultural land")
-    st.write("Classify a satellite patch, map a larger scene or compare the same location over time. "
-             "Agent Agro uses a PyTorch CNN trained on 64 × 64 RGB patches.")
-    st.subheader("Try a satellite patch")
-    for i, col in enumerate(st.columns(4)):
-        col.image(str(ASSETS / f"patch{i}.png"), width="stretch")
-        col.button(SAMPLES[i], on_click=open_sample, args=(i,), width="stretch")
-    st.caption("IBM AI Capstone · Samples extracted from the M1L2 notebook figure.")
-    st.divider()
-    left, right = st.columns(2)
-    with left:
-        st.subheader("This session")
-        metrics({"Analyses": state.runs, "Patches scored": state.tiles})
-        st.caption(f"Latest activity · {state.last}")
-    with right:
-        st.subheader("PyTorch benchmark")
-        metrics({"Accuracy": "99.88%", "Agricultural F1": "0.9988"})
-        st.caption("6,000 course images · Results may differ on new imagery.")
+    hero(navigate)
+    with st.container(key="gallery"):
+        gallery(SAMPLES, open_sample)
+    st.html('<div class="section"><h2>At a glance</h2><span>PyTorch CNN</span></div>')
+    metrics({"Session analyses": state.runs, "Patches scored": state.tiles,
+             "Benchmark accuracy": "99.88%", "Agricultural F1": "0.9988"})
+    st.caption(f"Latest activity ? {state.last}? /? Benchmark scores come from 6,000 images. "
+               "Results may vary by region.")
 
 
 def analyzer():
-    st.title("Satellite image analyzer")
+    heading("Patch analysis", "Satellite analyzer",
+            "Classify a satellite image and see which regions influenced the prediction.")
     source = st.selectbox("Image source", ["Upload"] + SAMPLES, key="source")
     if source == "Upload":
         image = upload("Satellite patch")
         if image is None:
-            st.info("Choose a sample above or drop an RGB image here.")
+            with st.container(key="gallery"):
+                gallery(SAMPLES, open_sample)
             return
     else:
         image = Image.open(ASSETS / f"patch{SAMPLES.index(source)}.png").convert("RGB")
@@ -125,10 +124,11 @@ def analyzer():
 
 
 def mapping(change):
-    st.title("Land change analysis" if change else "Land coverage")
+
     if change:
-        st.write("Use aligned images of the same location, extent, resolution and season. "
-                 "The app checks dimensions only. It cannot register imagery.")
+        heading("Time comparison", "Land change",
+                "Compare aligned images of the same location, scale and season. "
+                "Only image dimensions are checked. Align the scenes before uploading.")
         images = []
         for col, title in zip(st.columns(2), ["Earlier image", "Later image"]):
             with col:
@@ -142,9 +142,11 @@ def mapping(change):
             st.error("Image dimensions must match. Align the two scenes before uploading.")
             return
     else:
+        heading("Scene analysis", "Land coverage",
+                "Map agricultural land across an entire scene. Each tile gets its own prediction.")
         scene = upload("Satellite scene")
         if scene is None:
-            st.info("Upload a PNG or JPEG up to 16 megapixels for a tile-by-tile map.")
+            st.caption("PNG or JPEG ? Up to 16 megapixels ? Automatic 64 ? 64 tiling or a custom grid")
             return
         images = [scene]
     w, h = images[0].size
@@ -187,9 +189,10 @@ def mapping(change):
 
 
 def comparison():
-    st.title("Model comparison")
-    st.write("IBM AI Capstone · M2L3 evaluation on 3,000 agricultural and 3,000 non-agricultural "
-             "images. Precision, recall and F1 use agricultural as the positive class.")
+    heading("Benchmark", "Model comparison",
+            "Both models were evaluated on 3,000 agricultural and 3,000 non-agricultural images. "
+            "Precision, recall and F1 refer to the agricultural class.")
+    metrics({"Keras errors": "45", "PyTorch errors": "7", "Images evaluated": "6,000"})
     st.table({"Metric":["Accuracy","Precision","Recall","F1","ROC AUC (rounded)"],
               "Keras":["99.25%","1.0000","0.9850","0.9924","1.0000"],
               "PyTorch":["99.88%","0.9983","0.9993","0.9988","1.0000"]})
@@ -205,16 +208,11 @@ def comparison():
     st.table({"Layer":["Input scaling","Dense widths","Output"],
               "Keras":["RGB ÷ 255","64 → 128 → 256 → 512 → 1024 → 2048","One sigmoid score"],
               "PyTorch":["ImageNet normalization","2048","Two logits with softmax"]})
-    st.caption("Saved course results. The live app runs PyTorch only. "
+    st.caption("The live app uses PyTorch. The tables show saved evaluation results. "
                "These scores do not establish performance on new regions.")
 
 
-with st.sidebar:
-    st.title("🌱 Agent Agro")
-    page = st.radio("Workspace", PAGES, key="page")
-    st.divider()
-    st.caption("IBM AI Capstone · Land classification")
-    st.caption("Uploads are processed on the server. Results last for this session.")
+page = header(PAGES)
 if page == PAGES[0]:
     dashboard()
 elif page == PAGES[1]:
@@ -223,3 +221,4 @@ elif page == PAGES[3]:
     comparison()
 else:
     mapping(page == PAGES[4])
+footer()

@@ -5,8 +5,8 @@ from PIL import Image
 
 def test_pages():
     a = AppTest.from_file("app.py", default_timeout=100).run()
-    assert not a.exception and len(a.button)==4
-    a.button[1].click().run()
+    assert not a.exception and len(a.button)==6
+    a.button(key="sample1").click().run()
     assert not a.exception and a.subheader[0].value=="Agricultural"
     assert a.session_state["patch_result"][1] is not None
     a.selectbox[0].select("Upload").run()
