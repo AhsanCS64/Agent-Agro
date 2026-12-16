@@ -8,7 +8,7 @@ from model import LABELS, ROOT, LOCAL, load_model
 from hub_source import PUBLIC_REPO
 from design import MODEL_URL, header, hero, gallery, heading, footer
 
-st.set_page_config(page_title="Agent Agro", page_icon="🌱", layout="wide")
+st.set_page_config(page_title="Agent Agro", page_icon=str(ROOT / "static" / "scout.png"), layout="wide")
 ASSETS = ROOT / "assets"
 PAGES = ["Dashboard", "Satellite analyzer", "Land coverage", "Model comparison", "Land change"]
 SAMPLES = ["Pink fields", "Green fields", "Field boundary", "Built-up area"]
