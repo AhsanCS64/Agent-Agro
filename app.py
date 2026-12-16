@@ -80,7 +80,7 @@ def dashboard():
     st.html('<div class="section"><h2>At a glance</h2><span>PyTorch CNN</span></div>')
     metrics({"Session analyses": state.runs, "Patches scored": state.tiles,
              "Benchmark accuracy": "99.88%", "Agricultural F1": "0.9988"})
-    st.caption(f"Latest activity ? {state.last}? /? Benchmark scores come from 6,000 images. "
+    st.caption(f"Latest activity · {state.last}  /  Benchmark scores come from 6,000 images. "
                "Results may vary by region.")
 
 
@@ -120,7 +120,7 @@ def analyzer():
         else:
             st.caption("Warm colors show stronger positive contributions to the predicted class. "
                        "The colors are relative to this image.")
-    st.caption("The model sees one 64 ? 64 patch. Scores are uncalibrated. "
+    st.caption("The model sees one 64 × 64 patch. Scores are uncalibrated. "
                "The explanation does not identify field boundaries.")
 
 
@@ -147,7 +147,7 @@ def mapping(change):
                 "Map agricultural land across an entire scene. Each tile gets its own prediction.")
         scene = upload("Satellite scene")
         if scene is None:
-            st.caption("PNG or JPEG ? Up to 16 megapixels ? Automatic 64 ? 64 tiling or a custom grid")
+            st.caption("PNG or JPEG · Up to 16 megapixels · Automatic 64 × 64 tiling or a custom grid")
             return
         images = [scene]
     w, h = images[0].size

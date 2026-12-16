@@ -1,4 +1,8 @@
+<p align="center"><img src="static/scout.png" width="220" alt="Agent Agro orbital scout"></p>
+
 # Agent Agro
+
+[GitHub](https://github.com/AhsanCS64) · [LinkedIn](https://www.linkedin.com/in/h-m-ahsan-habib-kushal-0263731a1/)
 
 Classify satellite images as agricultural or non-agricultural with a PyTorch CNN.
 Scan one patch or a grid, inspect the overlay and download tile scores as CSV.
@@ -27,7 +31,7 @@ and HF_TOKEN values are ignored by the app.
 
 ## Workflows
 
-- Dashboard shows four satellite examples and session counts. Repeat
+- Overview shows four satellite examples and session counts. Repeat
   scans count as new analyses. Identical cached patches are counted once
   until a different patch is scored.
 - Satellite analyzer tries Grad-CAM at convolution blocks 4, 5 and 3.
@@ -43,10 +47,10 @@ and HF_TOKEN values are ignored by the app.
 - Both mapping tools export a printable offline HTML report and CSV.
   Rows and columns start at 1. Pixel coordinates start at 0. Class 1 is
   agricultural. The first score and class refer to the earlier scene.
-- Comparison uses M2L3 notebook outputs including original ROC figures and
+- Model comparison uses saved evaluation outputs including original ROC figures and
   confusion counts derived from the class reports. The four sample patches
   are resized crops from the original data-loading figure. No notebooks or
   checkpoint files are bundled. These examples are for demonstration only.
 
-Run python test_app.py from this folder with local weights or configured
-Hugging Face access to exercise the five pages.
+Run `python test_app.py` from this folder to exercise the five pages.
+Keep `.streamlit/config.toml` in the repository so Streamlit serves the logo and social icons.

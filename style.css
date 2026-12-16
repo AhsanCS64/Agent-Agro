@@ -43,7 +43,7 @@
 .section span{color:#90a4ba;font-weight:500}
 .stApp [class*="st-key-sample"] button{height:clamp(138px,13vw,182px);padding:18px;border-radius:16px;align-items:end;justify-content:space-between;background-size:cover;background-position:center;border:1px solid #ffffff24;color:white}
 .stApp [class*="st-key-sample"] button p{font-size:17px;letter-spacing:-.02em}
-[class*="st-key-sample"] button:after{content:"↗";line-height:24px;font-size:20px;color:white}
+[class*="st-key-sample"] button:after{content:"\2197";line-height:24px;font-size:20px;color:white}
 .st-key-gallery{margin-bottom:18px}
 .st-key-gallery [data-testid=stHorizontalBlock]{gap:16px}
 .stApp [data-testid=stMetric]{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:17px 20px}
@@ -119,4 +119,25 @@
 .stApp [data-testid=stMetricLabel] p{font-size:12px}
 .stApp [data-testid=stMetricValue]{font-size:24px}
 .stApp [data-testid=stTable] :is(th,td){padding:8px;font-size:12px}
+}
+
+.st-key-topbar [data-testid=stColumn]:nth-child(2) :is([data-testid=stElementContainer],[data-testid=stRadio],[data-testid=stWidgetLabel]+div){width:100%}
+.st-key-topbar [role=radiogroup]{width:100%}
+.st-key-topbar [data-testid=stColumn]:nth-child(2) [data-testid=stVerticalBlock]{align-items:center}
+.st-key-topbar [data-testid=stColumn]:nth-child(2) [data-testid=stRadio]>div{width:100%}
+.st-key-topbar [data-testid=stColumn]:nth-child(2) [data-testid=stElementContainer]{max-width:none}
+.stApp .intro{position:relative;overflow:hidden;border:1px solid #22354a;border-radius:18px;padding:30px 34px;background:linear-gradient(105deg,#0f2032 25%,#0c1b2e 95%)}
+.intro img{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:23%;max-width:280px;mix-blend-mode:screen}
+.stApp .intro p{max-width:70%}
+.stApp [data-testid=stFileUploaderDropzone]{min-height:130px}
+.stApp [data-testid=stFileUploaderDropzone] > div{justify-content:center}
+.stApp [data-testid=stFileUploaderDropzone]:hover{border-color:#6bddbc}
+.stApp [data-testid=stFileUploaderDropzone] button{background:#163533;border-color:#356356;color:var(--mint)}
+@media(max-width:730px){
+.stApp .intro{padding:22px}
+.stApp .intro img{display:none}
+.stApp .intro p{max-width:none;font-size:14px}
+.stApp .intro h1{font-size:31px}
+.stApp [data-testid=stFileUploaderDropzone]{padding:16px}
+.st-key-topbar [data-testid=stColumn]:nth-child(2) [role=radiogroup]{min-width:calc(100vw - 2rem)}
 }

@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps
 
-from model import predict, preprocess
+from model import ROOT, predict, preprocess
 
 PALETTE = ["#dc952f", "#07865f"]
 CHANGE = ["#717884", "#00ab81", "#e25048", "#274e83"]
@@ -29,7 +29,7 @@ def _gradcam(net, x):
         weights = gradient.mean((2, 3), keepdim=True)
         cam = (activation.detach() * weights).sum(1)[0].relu().numpy()
         if _spatial_signal(cam):
-            return logits.detach(), cam, f"Grad-CAM ? Block {layer}"
+            return logits.detach(), cam, f"Grad-CAM · Block {layer}"
     return logits.detach(), None, None
 
 
@@ -126,13 +126,32 @@ def report(stats, overlay, legend, count):
     buf = io.BytesIO()
     overlay.save(buf, "JPEG", quality=90)
     data = base64.b64encode(buf.getvalue()).decode()
-    values = "".join(f"<li>{name} {value:.2%}</li>" for name,value in stats.items())
+    logo = base64.b64encode((ROOT / "static" / "scout.png").read_bytes()).decode()
+    title = "Land change" if "Later" in stats else "Land coverage"
+    values = "".join(f"<div>{name}<strong>{value:.2%}</strong></div>" for name, value in stats.items())
+    net = ""
     if "Later" in stats:
-        values += f"<li>Net change {(stats['Later']-stats['Earlier'])*100:+.2f} percentage points</li>"
-    return f"""<!doctype html><meta charset="utf-8"><title>Agent Agro report</title>
-    <style>body{{font:18px system-ui;max-width:850px;margin:5% auto;color:#173e35}}
-    img{{max-width:100%}}</style><h1>Agent Agro | Land analysis</h1>
-    <p>PyTorch CNN &middot; {count} tiles &middot; {overlay.width} x {overlay.height} pixels</p>
-    <ul>{values}</ul><p>{legend}</p><img alt="Classification overlay" src="data:image/jpeg;base64,{data}">
-    <p>Shares use original pixel area. Predictions are tile estimates. Seasonal changes,
-    clouds and misalignment can mimic conversion. Verify with independent imagery.</p>"""
+        net = f"<h2>Net change {(stats['Later']-stats['Earlier'])*100:+.2f} percentage points</h2>"
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Agent Agro | {title}</title>
+    <style>
+    body{{font:16px/1.55 system-ui,sans-serif;max-width:890px;padding:3%;margin:auto;color:#203346}}
+    header{{background:#0d1d30;color:#72dfc5;padding:20px 26px;border-radius:16px}}
+    header img{{float:right;width:24%;max-width:140px}}
+    h1{{color:#fff1db;margin:0;letter-spacing:-1px}}
+    section{{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}}
+    section div{{border:1px solid #c7d7de;border-radius:12px;flex:1;padding:14px}}
+    strong{{display:block;color:#127460;font-size:24px}}
+    main img{{width:100%;max-height:48vh;object-fit:contain;border-radius:12px}}
+    footer{{border-top:1px solid #dae0e3;padding-top:14px;font-size:14px}}
+    @media print{{body{{padding:0;font-size:11pt}} header{{print-color-adjust:exact}}
+    main img{{max-height:42vh}}}}
+    </style>
+    <header><img alt="" src="data:image/png;base64,{logo}">Agent Agro<h1>{title}</h1></header>
+    <p>PyTorch CNN &middot; {count:,} tiles per image &middot; {overlay.width} &times; {overlay.height} pixels</p>
+    <section>{values}</section>{net}
+    <main><img alt="Classification overlay" src="data:image/jpeg;base64,{data}"><p>{legend}</p></main>
+    <footer>Shares use original pixel area. Each tile receives a single predicted label.
+    Seasonal changes, clouds and misalignment can mimic conversion. Verify with independent imagery.</footer>
+    </html>"""

@@ -30,7 +30,7 @@ def header(pages):
 
 
 def heading(category, title, description):
-    st.html(f'<div class="intro"><div class="kicker">{category}</div>'
+    st.html(f'<div class="intro"><img alt="" src="app/static/scout.png"><div class="kicker">{category}</div>'
             f'<h1>{title}</h1><p>{description}</p></div>')
 
 
@@ -58,6 +58,6 @@ def gallery(samples, callback):
 
 
 def footer():
-    st.html(f"""<div class="foot"><span>Agent Agro &nbsp; / &nbsp; H. M. Ahsan Habib</span>
+    st.html(f"""<div class="foot"><span>Agent Agro &nbsp; / &nbsp; H. M. Ahsan Habib Kushal</span>
     <div><a target="_blank" rel="noopener" href="{GITHUB}">GitHub ↗</a>
     <a target="_blank" rel="noopener" href="{LINKEDIN}">LinkedIn ↗</a></div></div>""")
