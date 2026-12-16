@@ -152,6 +152,6 @@ def report(stats, overlay, legend, count):
     <p>PyTorch CNN &middot; {count:,} tiles per image &middot; {overlay.width} &times; {overlay.height} pixels</p>
     <section>{values}</section>{net}
     <main><img alt="Classification overlay" src="data:image/jpeg;base64,{data}"><p>{legend}</p></main>
-    <footer>Shares use original pixel area. Each tile receives a single predicted label.
+    <footer>H M AHSAN HABIB KUSHAL &middot; Agent Agro<br>Shares use original pixel area. Each tile receives a single predicted label.
     Seasonal changes, clouds and misalignment can mimic conversion. Verify with independent imagery.</footer>
     </html>"""

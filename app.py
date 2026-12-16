@@ -6,7 +6,7 @@ from PIL import Image, ImageOps
 from analysis_tools import explain, report, scan, summarize
 from model import LABELS, ROOT, LOCAL, load_model
 from hub_source import PUBLIC_REPO
-from design import header, hero, gallery, heading, footer
+from design import MODEL_URL, header, hero, gallery, heading, footer
 
 st.set_page_config(page_title="Agent Agro", page_icon="🌱", layout="wide")
 ASSETS = ROOT / "assets"
@@ -196,6 +196,7 @@ def comparison():
     heading("Benchmark", "Model comparison",
             "Both models were evaluated on 3,000 agricultural and 3,000 non-agricultural images. "
             "Precision, recall and F1 refer to the agricultural class.")
+    st.link_button("View models on Hugging Face", MODEL_URL, icon=":material/open_in_new:")
     metrics({"Keras errors": "45", "PyTorch errors": "7", "Images evaluated": "6,000"})
     st.table({"Metric":["Accuracy","Precision","Recall","F1","ROC AUC (rounded)"],
               "Keras":["99.25%","1.0000","0.9850","0.9924","1.0000"],

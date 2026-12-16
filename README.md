@@ -2,7 +2,9 @@
 
 # Agent Agro
 
-[GitHub](https://github.com/AhsanCS64) · [LinkedIn](https://www.linkedin.com/in/h-m-ahsan-habib-kushal-0263731a1/)
+**H M AHSAN HABIB KUSHAL**
+
+[Hugging Face](https://huggingface.co/Archmage64/AgentAgro) · [GitHub](https://github.com/AhsanCS64) · [LinkedIn](https://www.linkedin.com/in/h-m-ahsan-habib-kushal-0263731a1/)
 
 Classify satellite images as agricultural or non-agricultural with a PyTorch CNN.
 Scan one patch or a grid, inspect the overlay and download tile scores as CSV.
