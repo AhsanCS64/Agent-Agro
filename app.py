@@ -1,12 +1,11 @@
 import hashlib
-import os
 
 import streamlit as st
 from PIL import Image, ImageOps
 
 from analysis_tools import explain, report, scan, summarize
 from model import LABELS, ROOT, LOCAL, load_model
-from huggingface_hub.errors import EntryNotFoundError, HFValidationError, RepositoryNotFoundError
+from hub_source import PUBLIC_REPO
 
 st.set_page_config(page_title="Agent Agro", page_icon="🌱", layout="wide")
 ASSETS = ROOT / "assets"
@@ -25,26 +24,13 @@ def network(repo):
 
 def model():
     try:
-        repo = os.getenv("AGRO_REPO", "").strip()
-        if not repo and not LOCAL.exists():
-            st.error("Missing AGRO_REPO. Set it to the Hugging Face model repository in Streamlit secrets.")
-            st.stop()
-        return network(repo)
-    except HFValidationError:
-        st.error("Invalid AGRO_REPO. Use owner/repository or a Hugging Face model URL. Keep the token in HF_TOKEN.")
-        st.stop()
-    except RepositoryNotFoundError:
-        st.error("Repository inaccessible. Check the repository name and HF_TOKEN read access.")
-        st.stop()
-    except EntryNotFoundError:
-        st.error("Checkpoint unavailable. Set AGRO_REPO to the Hugging Face file page for the best PyTorch checkpoint.")
-        st.stop()
+        return network("" if LOCAL.is_file() else PUBLIC_REPO)
     except ValueError as exc:
         st.error("Checkpoint checksum mismatch. Select the original best PyTorch checkpoint."
                  if str(exc) == "Unexpected checkpoint checksum" else "Invalid model configuration.")
         st.stop()
     except Exception as exc:
-        st.error(f"Model unavailable ({type(exc).__name__}). Check AGRO_REPO, access and weights.")
+        st.error(f"Model unavailable ({type(exc).__name__}). Could not load the checkpoint from Archmage64/AgentAgro. Please retry.")
         st.stop()
 
 

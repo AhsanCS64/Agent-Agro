@@ -26,3 +26,9 @@ class HubTest(unittest.TestCase):
     def test_fallback(self, download, listing):
         self.assertEqual(download_checkpoint("owner/model"), "local")
         download.assert_called_with("owner/model", "sub/weights.pth", revision=None)
+
+    @patch("hub_source.hf_hub_download", return_value="local")
+    def test_public(self, download):
+        download_checkpoint("https://huggingface.co/Archmage64/AgentAgro")
+        download.assert_called_once_with("Archmage64/AgentAgro",
+            "ai-capstone-pytorch-best-model-20250713.pth", revision=None, token=False)

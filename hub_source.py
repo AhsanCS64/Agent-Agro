@@ -4,6 +4,8 @@ from huggingface_hub import hf_hub_download, list_repo_files
 from huggingface_hub.errors import EntryNotFoundError, HFValidationError
 from huggingface_hub.utils import validate_repo_id
 
+PUBLIC_REPO = "Archmage64/AgentAgro"
+PUBLIC_FILE = "ai-capstone-pytorch-best-model-20250713.pth"
 DEFAULT = "agent-agro.pth"
 
 
@@ -41,6 +43,8 @@ def parse_location(value):
 
 def download_checkpoint(value):
     repo, filename, revision = parse_location(value)
+    if repo.lower() == PUBLIC_REPO.lower() and filename in (DEFAULT, PUBLIC_FILE):
+        return hf_hub_download(PUBLIC_REPO, PUBLIC_FILE, revision=revision, token=False)
     try:
         return hf_hub_download(repo, filename, revision=revision)
     except EntryNotFoundError:

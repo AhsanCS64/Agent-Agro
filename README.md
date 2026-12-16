@@ -5,9 +5,8 @@ Scan one patch or a grid, inspect the overlay and download tile scores as CSV.
 
 ## Run locally
 
-Weights and notebooks are excluded from Git. For a fresh clone, configure the
-Hugging Face settings below in .streamlit/secrets.toml before launching.
-The original workspace can use its adjacent Model Files folder instead.
+Weights and notebooks are excluded from Git. The app prefers the original
+local checkpoint when present and otherwise downloads the public weights.
 
 From this directory using Python 3.13 run
 
@@ -20,10 +19,11 @@ Uploaded images are processed on the Streamlit server. The app does not save the
 
 ## Streamlit deployment
 
-The entry point remains app.py. Existing AGRO_REPO and HF_TOKEN settings
-continue to work. No additional services are required. The app downloads
-agent-agro.pth from the configured Hugging Face repository and verifies SHA-256.
-Keep tokens in Streamlit secrets. Never commit them.
+Streamlit runs app.py. No secrets are required. The app downloads
+`ai-capstone-pytorch-best-model-20250713.pth` from
+[Archmage64/AgentAgro](https://huggingface.co/Archmage64/AgentAgro)
+without credentials and verifies SHA-256 before loading. Existing AGRO_REPO
+and HF_TOKEN values are ignored by the app.
 
 ## Workflows
 
@@ -48,5 +48,3 @@ Keep tokens in Streamlit secrets. Never commit them.
 
 Run python test_app.py from this folder with local weights or configured
 Hugging Face access to exercise the five pages.
-
-AGRO_REPO accepts owner/repository, a Hugging Face repository URL or a direct PyTorch file page. The loader checks agent-agro.pth first for repository URLs, then looks for the original course checkpoint or a single PyTorch file. All downloads must match the original SHA-256.
