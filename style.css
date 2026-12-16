@@ -10,15 +10,16 @@
 .profiles{gap:10px;justify-content:end}
 .profiles a{border:1px solid #29394c;border-radius:50%;width:36px;height:36px;justify-content:center;color:#c4d2df;transition:.2s}
 .profiles a:hover{color:var(--mint);border-color:var(--mint)}
-.profiles svg{width:17px;fill:currentColor}
+.profiles img{width:17px;height:17px}
 .st-key-topbar [role=radiogroup]{align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap}
 .st-key-topbar [role=radiogroup] label{margin:0;padding:9px clamp(9px,1.25vw,20px);border-radius:10px;cursor:pointer;transition:.2s}
-.st-key-topbar label>div:first-child{position:absolute;opacity:0;width:1px}
+.st-key-topbar label>div:first-child:not(:last-child),.st-key-topbar label>div:last-child>div:first-child:not(:last-child){position:absolute;opacity:0;width:1px}
+.st-key-topbar label>div:last-child{gap:0}
 .st-key-topbar label>div:last-child{padding:0}
 .st-key-topbar label p{font-size:14px;color:var(--muted);font-weight:540;margin:0}
 .st-key-topbar label:has(:checked){background:#13312f;box-shadow:inset 0 0 0 1px #285049}
 .st-key-topbar label:has(:checked) p,.st-key-topbar label:hover p{color:var(--mint)}
-.st-key-topbar label:focus-within{outline:1px solid var(--mint)}
+.st-key-topbar label:has(:focus-visible){outline:1px solid var(--mint)}
 .st-key-hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 74% 54%,#112a43 0%,transparent 55%),linear-gradient(118deg,#102339,#091421 62%,#06111e);border:1px solid #24394c;border-radius:24px;padding:clamp(30px,3.5vw,56px);margin-bottom:14px}
 .st-key-hero [data-testid=stElementContainer]:has(.orbit),.st-key-hero [data-testid=stHtml]{position:static}
 .orbit{position:absolute;inset:0 0 0 auto;width:53%;pointer-events:none;z-index:-1;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(#84b4cf88 .7px,transparent 1px),radial-gradient(#9ed8f94d 1px,transparent 1.3px);background-position:0 0,45px 27px;background-size:103px 83px,159px 129px;mask-image:linear-gradient(90deg,transparent,#000 15%)}
@@ -94,3 +95,28 @@
 .stApp h1.display,.stApp .intro h1,.stApp .section h2{margin:0}
 .st-key-topbar label p{white-space:nowrap}
 .st-key-topbar label [data-testid=stMarkdownContainer]{padding:0}
+
+.st-key-topbar [data-testid=stRadioOption]>div{gap:0}
+.st-key-topbar [data-testid=stRadioOption]>div>[data-testid=stMarkdownContainer]{margin:0}
+.st-key-gallery button [data-testid=stMarkdownContainer]{text-align:left;flex:1}
+.st-key-gallery button>div:first-child{flex:1;justify-content:flex-start}
+.stApp [data-testid=stFileUploaderDropzone]{align-items:center;justify-content:center}
+.stApp [data-testid=stFileUploaderDropzone] button{align-self:center}
+.stApp [data-testid=stTable]{overflow-x:auto}
+.stApp [data-testid=stTable] table{font-size:14px}
+.stApp [data-testid=stDownloadButton] button{width:100%}
+.stApp [data-testid=stImage] figcaption{color:var(--muted)}
+@media(max-width:980px){
+.st-key-topbar [data-testid=stColumn]:nth-child(2)>div{width:100%}
+.st-key-topbar [role=radiogroup]{width:100%}
+.st-key-topbar [role=radiogroup] label{flex:1;justify-content:center}
+}
+@media(max-width:500px){
+.st-key-topbar [role=radiogroup] label{padding:9px 3px}
+.st-key-stats [data-testid=stHorizontalBlock]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st-key-stats [data-testid=stColumn]{min-width:0;width:100%}
+.stApp [data-testid=stMetric]{padding:13px}
+.stApp [data-testid=stMetricLabel] p{font-size:12px}
+.stApp [data-testid=stMetricValue]{font-size:24px}
+.stApp [data-testid=stTable] :is(th,td){padding:8px;font-size:12px}
+}

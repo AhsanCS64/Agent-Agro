@@ -42,8 +42,9 @@ def record(name, tiles):
 
 
 def metrics(items):
-    for col, (name, value) in zip(st.columns(len(items)), items.items()):
-        col.metric(name, value)
+    with st.container(key="stats"):
+        for col, (name, value) in zip(st.columns(len(items)), items.items()):
+            col.metric(name, value)
 
 
 def upload(name):
@@ -134,7 +135,7 @@ def mapping(change):
             with col:
                 im = upload(title)
                 if im is not None:
-                    st.image(im, caption=title, width=320)
+                    st.image(im, caption=title, width="stretch")
                     images.append(im)
         if len(images) != 2:
             return
@@ -176,10 +177,13 @@ def mapping(change):
     if change:
         st.subheader(f"Net change · {(stats['Later']-stats['Earlier'])*100:+.2f} percentage points")
         legend = "Teal = gain | Red = loss | Blue = stable agricultural | Gray = stable non-agricultural"
+        st.image(overlay, caption=legend, width="stretch")
     else:
         legend = "Green = agricultural | Amber = non-agricultural"
-        st.image(images[0], caption="Original scene", width=320)
-    st.image(overlay, caption=legend, width="stretch")
+        left, right = st.columns(2)
+        left.image(images[0], caption="Original scene", width="stretch")
+        right.image(overlay, caption=legend, width="stretch")
+
     st.caption("Estimates use pixel area, not acreage. A single label represents each tile. "
                "Clouds, season and misalignment can mimic conversion.")
     left, right = st.columns(2)
