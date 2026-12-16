@@ -15,8 +15,8 @@ LABELS = ("Non-agricultural", "Agricultural")
 def load_model(repo=""):
     path = LOCAL
     if repo:
-        from huggingface_hub import hf_hub_download
-        path = Path(hf_hub_download(repo, "agent-agro.pth"))
+        from hub_source import download_checkpoint
+        path = Path(download_checkpoint(repo))
     with path.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != SHA:
             raise ValueError("Unexpected checkpoint checksum")

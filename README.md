@@ -48,3 +48,5 @@ Keep tokens in Streamlit secrets. Never commit them.
 
 Run python test_app.py from this folder with local weights or configured
 Hugging Face access to exercise the five pages.
+
+AGRO_REPO accepts owner/repository, a Hugging Face repository URL or a direct PyTorch file page. The loader checks agent-agro.pth first for repository URLs, then looks for the original course checkpoint or a single PyTorch file. All downloads must match the original SHA-256.
