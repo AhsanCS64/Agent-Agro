@@ -12,23 +12,57 @@ PALETTE = ["#dc952f", "#07865f"]
 CHANGE = ["#717884", "#00ab81", "#e25048", "#274e83"]
 
 
-def explain(net, image):
-    # Fourth block retains 8x8 spatial detail. No hooks or shared gradient state.
+def _spatial_signal(values):
+    return np.isfinite(values).all() and np.ptp(values) > 1e-6
+
+
+def _gradcam(net, x):
+    # Capture post-ReLU features without shared hooks or parameter gradients.
     with torch.enable_grad():
-        features = net[:14](preprocess([image])).detach().requires_grad_(True)
-        logits = net[14:](features)[0]
-        grad, = torch.autograd.grad(logits.max(), features)
-        weights = grad.mean((2, 3), keepdim=True)
-        cam = (features * weights).sum(1)[0].relu().detach().numpy()
-    scores = logits.detach().softmax(0).numpy()
-    if cam.max() <= 0:
-        return scores, None
+        third = net[:10](x).detach().requires_grad_(True)
+        fourth = net[10:14](third)
+        fifth = net[14:18](fourth)
+        logits = net[18:](fifth)[0]
+        features = (fourth, fifth, third)
+        grads = torch.autograd.grad(logits[logits.argmax()], features)
+    for layer, activation, gradient in zip((4, 5, 3), features, grads):
+        weights = gradient.mean((2, 3), keepdim=True)
+        cam = (activation.detach() * weights).sum(1)[0].relu().numpy()
+        if _spatial_signal(cam):
+            return logits.detach(), cam, f"Grad-CAM ? Block {layer}"
+    return logits.detach(), None, None
+
+
+@torch.inference_mode()
+def _occlusion(net, x, logits):
+    # Absolute change in the class margin avoids saturation near 100% softmax.
+    # Zero in normalized RGB replaces a tile with the training normalization mean.
+    changes = []
+    for row in range(8):
+        batch = x.repeat(8, 1, 1, 1)
+        for col in range(8):
+            batch[col, :, row*8:(row+1)*8, col*8:(col+1)*8] = 0
+        delta = net(batch) - logits
+        changes.append((delta[:, 1] - delta[:, 0]).abs())
+    return torch.stack(changes).numpy()
+
+
+def explain(net, image):
+    x = preprocess([image])
+    logits, cam, method = _gradcam(net, x)
+    scores = logits.softmax(0).numpy()
+    if cam is None:
+        cam = _occlusion(net, x, logits)
+        method = "Occlusion sensitivity"
+        if not _spatial_signal(cam):
+            return scores, None, method
     image = image.copy()
     image.thumbnail((1280, 1280))
-    heat = Image.fromarray((255 * cam / cam.max()).astype("uint8")).resize(
-        image.size, Image.Resampling.BILINEAR)
+    contrast = (cam - cam.min()) / np.ptp(cam)
+    interpolation = Image.Resampling.NEAREST if method == "Occlusion sensitivity" else Image.Resampling.BILINEAR
+    heat = Image.fromarray((255 * contrast).astype("uint8")).resize(image.size, interpolation)
     color = ImageOps.colorize(heat, "#203675", "#f82b13", mid="#fcdc55")
-    return scores, Image.blend(image, color, .48)
+    return scores, Image.blend(image, color, .48), method
 
 
 def scan(net, image, grid=0, progress=None):

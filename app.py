@@ -96,25 +96,32 @@ def analyzer():
             return
     else:
         image = Image.open(ASSETS / f"patch{SAMPLES.index(source)}.png").convert("RGB")
-    with st.spinner("Scoring the patch and computing Grad-CAM…"):
-        key = (image.size, hashlib.sha256(image.tobytes()).digest())
+    with st.spinner("Scoring the patch and finding influential regions…"):
+        key = ("explain-v2", image.size, hashlib.sha256(image.tobytes()).digest())
         if state.get("patch_key") != key:
             state.patch_result = explain(model(), image)
             state.patch_key = key
             record("Satellite analyzer", 1)
-        scores, heat = state.patch_result
+        scores, heat, method = state.patch_result
     image.thumbnail((1280, 1280))
     st.subheader(LABELS[scores.argmax()])
     for col, label, score in zip(st.columns(2), LABELS, scores):
         col.progress(float(score), text=f"{label} · {score:.2%}")
     left, right = st.columns(2)
     left.image(image, caption="Original RGB", width="stretch")
-    if heat is not None:
-        right.image(heat, caption="Grad-CAM · Predicted class", width="stretch")
+    if heat is None:
+        right.info("The classification is complete. Neither Grad-CAM nor masking revealed "
+                   "a clear difference between regions, so there is no reliable map to show.")
     else:
-        right.info("No positive activation for this prediction.")
-    st.caption("Warm colors show stronger positive contributions to the predicted class at the fourth "
-               "convolution. The model sees one resized 64 × 64 patch. Scores are uncalibrated.")
+        right.image(heat, caption=method, width="stretch")
+        if method == "Occlusion sensitivity":
+            st.caption("Grad-CAM found no clear region. Warm squares show where hiding part of "
+                       "the image changed the gap between class scores most, in either direction.")
+        else:
+            st.caption("Warm colors show stronger positive contributions to the predicted class. "
+                       "The colors are relative to this image.")
+    st.caption("The model sees one 64 ? 64 patch. Scores are uncalibrated. "
+               "The explanation does not identify field boundaries.")
 
 
 def mapping(change):

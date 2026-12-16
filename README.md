@@ -30,8 +30,10 @@ and HF_TOKEN values are ignored by the app.
 - Dashboard shows four labeled course examples and session counts. Repeat
   scans count as new analyses. Identical cached patches are counted once
   until a different patch is scored.
-- Satellite analyzer computes Grad-CAM for the winning logit at the fourth
-  convolution, using an 8 by 8 activation grid. It is a coarse explanation.
+- Satellite analyzer tries Grad-CAM at convolution blocks 4, 5 and 3.
+  If none gives a spatially varying positive map, it masks 64 regions
+  individually with the normalization mean and shows the absolute change
+  in the logit difference. Uniform responses produce no overlay.
 - Coverage scans native 64 by 64 patches in batches of 16. Borders use
   repeated edge pixels. Only real pixels contribute to coverage. Fixed
   grids are optional. Limits are 16 megapixels and 4,096 tiles per scene.
