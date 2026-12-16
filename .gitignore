@@ -1,0 +1,22 @@
+__pycache__/
+.streamlit/secrets.toml
+.env
+.venv/
+*.pth
+smoke_tmp.py
+*.ipynb
+.ipynb_checkpoints/
+[Mm]odel [Ff]iles/
+[Nn]otebooks/
+*.keras
+*.h5
+*.hdf5
+*.pt
+*.onnx
+*.safetensors
+*.ckpt
+*.pkl
+*.bin
+*.zip
+*.py[cod]
+.env.*
