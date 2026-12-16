@@ -33,10 +33,14 @@ def load_model(repo=""):
     return net.eval()
 
 
-@torch.inference_mode()
-def predict(net, images):
+def preprocess(images):
     pixels = np.stack([np.asarray(im.convert("RGB").resize((64, 64), Image.Resampling.BILINEAR))
                        for im in images])
     x = torch.from_numpy(pixels).float() / 255
     x = (x - torch.tensor([.485, .456, .406])) / torch.tensor([.229, .224, .225])
-    return net(x.permute(0, 3, 1, 2)).softmax(1).numpy()
+    return x.permute(0, 3, 1, 2)
+
+
+@torch.inference_mode()
+def predict(net, images):
+    return net(preprocess(images)).softmax(1).numpy()

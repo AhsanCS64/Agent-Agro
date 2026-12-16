@@ -18,20 +18,33 @@ From this directory using Python 3.13 run
 The optional python check.py command uses the original sibling Notebooks directory.
 Uploaded images are processed on the Streamlit server. The app does not save them.
 
-## Deployment
+## Streamlit deployment
 
-Only the model owner needs to publish weights from the original workspace.
-Run hf auth login with a write token locally, then python publish_model.py.
-This creates a NEW private model repo under your account and verifies the download.
-It stops if that name exists. Keep course materials private unless redistribution is permitted.
+The entry point remains app.py. Existing AGRO_REPO and HF_TOKEN settings
+continue to work. No additional services are required. The app downloads
+agent-agro.pth from the configured Hugging Face repository and verifies SHA-256.
+Keep tokens in Streamlit secrets. Never commit them.
 
-Push only this app directory to GitHub. Deploy app.py on Streamlit Community Cloud
-with Python 3.13. Add the following in the Streamlit secrets dashboard with your
-actual account name and a token restricted to reading this model.
+## Workflows
 
-    AGRO_REPO = "username/agent-agro"
-    HF_TOKEN = "read-token"
+- Dashboard shows four labeled course examples and session counts. Repeat
+  scans count as new analyses. Identical cached patches are counted once
+  until a different patch is scored.
+- Satellite analyzer computes Grad-CAM for the winning logit at the fourth
+  convolution, using an 8 by 8 activation grid. It is a coarse explanation.
+- Coverage scans native 64 by 64 patches in batches of 16. Borders use
+  repeated edge pixels. Only real pixels contribute to coverage. Fixed
+  grids are optional. Limits are 16 megapixels and 4,096 tiles per scene.
+- Change analysis assumes aligned scenes. Gain and loss are fractions of
+  the full image changing class. They cannot establish conversion on their
+  own. Compare similar seasons, lighting and spatial resolution.
+- Both mapping tools export a printable offline HTML report and CSV.
+  Rows and columns start at 1. Pixel coordinates start at 0. Class 1 is
+  agricultural. The first score and class refer to the earlier scene.
+- Comparison uses M2L3 notebook outputs including original ROC figures and
+  confusion counts derived from the class reports. The four sample patches
+  are resized crops from the IBM AI Capstone M1L2 figure. No notebooks or
+  checkpoint files are bundled. These examples are for demonstration only.
 
-Never commit tokens. Test a single tile and a grid after the first cold start.
-CSV coordinates start at 1 in the upper left corner.
-
+Run python test_app.py from this folder with local weights or configured
+Hugging Face access to exercise the five pages.
